@@ -191,6 +191,18 @@ class TestConfiguration(GateTestCase):
         self.assertEqual(run_gate(self.write_payload(), {"LOOK_BEFORE_WINDOW_HOURS": "x"})[0], 0)
         self.assertEqual(run_gate(self.write_payload(), {"LOOK_BEFORE_WINDOW_HOURS": "-1"})[0], 0)
 
+    def test_non_finite_window_falls_back_to_default(self):
+        old_note = self.add_note(age_hours=720)
+        for value in ("inf", "Infinity", "1e999", "nan"):
+            with self.subTest(value=value):
+                self.assertEqual(run_gate(self.write_payload(), {"LOOK_BEFORE_WINDOW_HOURS": value})[0], 2)
+        self.assertEqual(run_gate(self.write_payload(), {"LOOK_BEFORE_WINDOW_HOURS": "1000"})[0], 0)
+        stamp = time.time() - 5 * 3600
+        os.utime(old_note, (stamp, stamp))
+        for value in ("inf", "Infinity", "1e999", "nan"):
+            with self.subTest(value=value, age_hours=5):
+                self.assertEqual(run_gate(self.write_payload(), {"LOOK_BEFORE_WINDOW_HOURS": value})[0], 0)
+
     def test_extensions_env(self):
         env = {"LOOK_BEFORE_EXTENSIONS": ".rb, .lua"}
         self.assertEqual(run_gate(self.write_payload(rel="src/a.rb"), env)[0], 2)
