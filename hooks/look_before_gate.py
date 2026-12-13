@@ -31,6 +31,7 @@ Configuration (environment variables; every invalid value falls back to its defa
   LOOK_BEFORE_DISABLE       set to 1 to switch the gate off
 """
 import json
+import math
 import os
 import re
 import sys
@@ -62,7 +63,7 @@ def _env_int(name, default):
 def _env_float(name, default):
     try:
         value = float(os.environ.get(name, "").strip())
-        return value if value > 0 else default
+        return value if math.isfinite(value) and value > 0 else default
     except ValueError:
         return default
 
