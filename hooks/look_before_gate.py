@@ -76,6 +76,16 @@ def _env_list(name, default, lower=True):
     return [x.lower() for x in items] if lower else items
 
 
+def _env_extensions(name, default):
+    """Extensions normalised to the form splitext returns: lower case, one leading dot, no "*"."""
+    items = []
+    for x in _env_list(name, default):
+        x = x.lstrip("*").strip()
+        if x.strip("."):
+            items.append(x if x.startswith(".") else "." + x)
+    return items or [x.strip().lower() for x in default.split(",")]
+
+
 def load_config():
     """Read the configuration from the environment. Never raises."""
     notes = os.environ.get("LOOK_BEFORE_NOTES_DIR", "").strip() or DEFAULT_NOTES_DIR
@@ -84,7 +94,7 @@ def load_config():
         "min_lines": _env_int("LOOK_BEFORE_MIN_LINES", DEFAULT_MIN_LINES),
         "window_sec": _env_float("LOOK_BEFORE_WINDOW_HOURS", DEFAULT_WINDOW_HOURS) * 3600,
         "notes_dir": notes,
-        "extensions": set(_env_list("LOOK_BEFORE_EXTENSIONS", DEFAULT_EXTENSIONS)),
+        "extensions": set(_env_extensions("LOOK_BEFORE_EXTENSIONS", DEFAULT_EXTENSIONS)),
         "exempt": _env_list("LOOK_BEFORE_EXEMPT", DEFAULT_EXEMPT),
         "markers": _env_list("LOOK_BEFORE_ROOT_MARKERS", DEFAULT_MARKERS, lower=False),
     }

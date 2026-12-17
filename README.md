@@ -62,7 +62,7 @@ Environment variables, read on every call. An invalid value falls back to its de
 | `LOOK_BEFORE_MIN_LINES` | `30` | Smallest new file (in lines) that needs a note |
 | `LOOK_BEFORE_NOTES_DIR` | `.prior-art` | Notes directory, relative to the project root (an absolute path is used as is) |
 | `LOOK_BEFORE_WINDOW_HOURS` | `6` | How recent a note must be (must be a finite number above 0; `inf`, `nan` and other invalid values fall back to the default) |
-| `LOOK_BEFORE_EXTENSIONS` | `.py,.js,.ts,.tsx,.mjs,.go,.rs,.svelte,.ps1,.sh` | Code extensions that are checked |
+| `LOOK_BEFORE_EXTENSIONS` | `.py,.js,.ts,.tsx,.mjs,.go,.rs,.svelte,.ps1,.sh` | Code extensions that are checked (the leading dot is optional) |
 | `LOOK_BEFORE_EXEMPT` | `test,fixture,.claude,.agents` | Case-insensitive substrings; a path containing one is never blocked (`.claude` and `.agents` are the agents' own configuration folders). Setting it **replaces** the list |
 | `LOOK_BEFORE_ROOT_MARKERS` | `.git` | File or directory names that mark a project root |
 | `LOOK_BEFORE_DISABLE` | unset | `1` switches the gate off |

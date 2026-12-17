@@ -208,6 +208,19 @@ class TestConfiguration(GateTestCase):
         self.assertEqual(run_gate(self.write_payload(rel="src/a.rb"), env)[0], 2)
         self.assertEqual(run_gate(self.write_payload(rel="src/a.py"), env)[0], 0)
 
+    def test_extensions_env_is_normalised(self):
+        # A missing leading dot, a leading "*" and upper case must not silently disable the gate.
+        for value in ("py,js", "*.py", ".PY", "PY", "*py"):
+            with self.subTest(value=value):
+                env = {"LOOK_BEFORE_EXTENSIONS": value}
+                self.assertEqual(run_gate(self.write_payload(rel="src/a.py", n=40), env)[0], 2)
+                self.assertEqual(run_gate(self.write_payload(rel="src/a.rb", n=40), env)[0], 0)
+
+    def test_extensions_env_empty_after_normalising_uses_default(self):
+        env = {"LOOK_BEFORE_EXTENSIONS": " , *"}
+        self.assertEqual(run_gate(self.write_payload(rel="src/a.py", n=40), env)[0], 2)
+        self.assertEqual(run_gate(self.write_payload(rel="src/a.rb", n=40), env)[0], 0)
+
     def test_exempt_env_replaces_defaults(self):
         env = {"LOOK_BEFORE_EXEMPT": "generated"}
         self.assertEqual(run_gate(self.write_payload(rel="src/generated/a.py"), env)[0], 0)
