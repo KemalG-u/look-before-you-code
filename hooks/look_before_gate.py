@@ -212,7 +212,7 @@ def main():
         cfg = load_config()
         if cfg["disabled"]:
             return 0
-        data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", "replace"))
         if not isinstance(data, dict):
             return 0
         root = blocked_root(data, cfg)
