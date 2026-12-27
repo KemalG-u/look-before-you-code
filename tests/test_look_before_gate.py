@@ -300,6 +300,26 @@ class TestApplyPatch(GateTestCase):
         self.assertEqual(run_gate(self.patch_payload(patch, key="input"))[0], 2)
 
 
+class TestByteOrderMark(GateTestCase):
+    BOM = b"\xef\xbb\xbf"
+
+    def bom_raw(self, payload):
+        return self.BOM + json.dumps(payload).encode("utf-8")
+
+    def test_bom_prefixed_blocking_payload_is_blocked(self):
+        code, err = run_gate(None, raw=self.bom_raw(self.write_payload()))
+        self.assertEqual(code, 2)
+        self.assertIn("Look before you code", err)
+
+    def test_bom_prefixed_short_file_is_allowed(self):
+        code, _ = run_gate(None, raw=self.bom_raw(self.write_payload(n=3)))
+        self.assertEqual(code, 0)
+
+    def test_garbage_after_bom_is_allowed(self):
+        for tail in (b"", b"not json", b"[]"):
+            self.assertEqual(run_gate(None, raw=self.BOM + tail)[0], 0, tail)
+
+
 class TestFailOpen(GateTestCase):
     def test_garbage_stdin_is_allowed(self):
         for raw in (b"", b"not json", b"\xff\xfe\x00", b"[]", b"123", b"null", b'"text"'):
